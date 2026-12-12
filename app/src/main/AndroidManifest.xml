@@ -3,7 +3,7 @@
 
     <application
         android:allowBackup="true"
-        android:label="วัดอุณหภูมิแบต"
+        android:label="Battery Temp"
         android:supportsRtl="true"
         android:theme="@style/Theme.Material3.DayNight.NoActionBar">
         <activity
