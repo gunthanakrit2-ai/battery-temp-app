@@ -4,8 +4,11 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.Color
 import android.os.BatteryManager
 import android.os.Bundle
+import android.view.Gravity
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 
@@ -25,35 +28,72 @@ class MainActivity : AppCompatActivity() {
 
                 if (rawTemp >= 0) {
                     val tempCelsius = rawTemp / 10.0f
-                    tvTemp.text = String.format("%.1f °C", tempCelsius)
+                    tvTemp.text = String.format("%.1f C", tempCelsius)
+                    tvTemp.setTextColor(
+                        if (tempCelsius >= 40.0f) Color.RED else Color.BLACK
+                    )
                 } else {
-                    tvTemp.text = "ไม่พบเซ็นเซอร์"
+                    tvTemp.text = "No Sensor"
                 }
 
                 if (level >= 0 && scale > 0) {
                     val percent = (level * 100) / scale
-                    tvLevel.text = "แบตเตอรี่: $percent%"
+                    tvLevel.text = "Battery: $percent%"
                 }
 
                 val statusText = when (status) {
-                    BatteryManager.BATTERY_STATUS_CHARGING -> "กำลังชาร์จไฟ"
-                    BatteryManager.BATTERY_STATUS_FULL -> "แบตเตอรี่เต็มแล้ว"
-                    BatteryManager.BATTERY_STATUS_DISCHARGING -> "กำลังใช้งานแบตเตอรี่"
-                    BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "ไม่ได้ชาร์จไฟ"
-                    else -> "ไม่ทราบสถานะ"
+                    BatteryManager.BATTERY_STATUS_CHARGING -> "Charging"
+                    BatteryManager.BATTERY_STATUS_FULL -> "Full"
+                    BatteryManager.BATTERY_STATUS_DISCHARGING -> "Discharging"
+                    BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "Not charging"
+                    else -> "Unknown"
                 }
-                tvStatus.text = "สถานะ: $statusText"
+                tvStatus.text = "Status: $statusText"
             }
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
 
-        tvTemp = findViewById(R.id.tvTemp)
-        tvLevel = findViewById(R.id.tvLevel)
-        tvStatus = findViewById(R.id.tvStatus)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(64, 64, 64, 64)
+        }
+
+        val titleView = TextView(this).apply {
+            text = "Battery Temperature"
+            textSize = 20f
+            setTextColor(Color.DKGRAY)
+        }
+
+        tvTemp = TextView(this).apply {
+            text = "--.- C"
+            textSize = 56f
+            setTextColor(Color.BLACK)
+            setPadding(0, 32, 0, 32)
+        }
+
+        tvLevel = TextView(this).apply {
+            text = "Battery: --%"
+            textSize = 20f
+            setTextColor(Color.BLACK)
+        }
+
+        tvStatus = TextView(this).apply {
+            text = "Status: Checking..."
+            textSize = 18f
+            setTextColor(Color.DKGRAY)
+            setPadding(0, 16, 0, 0)
+        }
+
+        root.addView(titleView)
+        root.addView(tvTemp)
+        root.addView(tvLevel)
+        root.addView(tvStatus)
+
+        setContentView(root)
     }
 
     override fun onResume() {
